@@ -1,0 +1,82 @@
+1,TCL
+---->Update balance and commit
+    UPDATE bank 
+    SET balance = balance - 500 
+    WHERE bankid = 101;
+    COMMIT;
+    SELECT * FROM bank;
+
+----->Update but undo using rollback
+    START TRANSACTION;
+    UPDATE bank SET balance = 0 WHERE bankid = 105;
+    ROLLBACK;
+
+------>Using SAVEPOINT
+    START TRANSACTION;
+    SAVEPOINT s1;
+    UPDATE bank SET balance = balance + 1000 WHERE bankid = 101;
+    SAVEPOINT s2;
+    UPDATE bank SET balance = balance - 5000 WHERE bankid = 103;
+    ROLLBACK TO s1;
+    COMMIT;
+
+2,VIEWS
+----->View of Employees with Department Names
+    CREATE VIEW emp_dept_view AS
+    SELECT e.empID, e.ename, e.job, d.dname, d.loc
+    FROM emp1 e
+    JOIN dept d ON e.deptno = d.deptno;
+    SELECT * FROM emp_dept_view;
+
+------>View of Passed Candidates
+    CREATE VIEW passed_candidates AS
+    SELECT p.ename, p.city, i.interview_role, i.score
+    FROM person p
+    JOIN interview i ON p.p_id = i.candidate_id
+    WHERE i.status = 'Passed';
+     SELECT * FROM passed_candidates;
+
+----> View of High Salary Employees
+    CREATE VIEW high_salary_emp AS
+    SELECT empID, ename, sal 
+    FROM emp1
+    WHERE sal > 2500;
+    SELECT * FROM high_salary_emp;
+
+3,INDEX
+----> Create index on employee name
+   CREATE INDEX idx_ename ON emp1(ename);
+   SHOW INDEX FROM emp1;
+
+----->Create index on interview_date
+    CREATE INDEX idx_interview_date ON interview(interview_date);
+    SELECT * FROM interview;
+
+---->Composite index (city + name)
+    CREATE INDEX idx_city_name ON person(city, ename);
+    SELECT * FROM person;
+
+----->Unique index
+   CREATE UNIQUE INDEX idx_unique_email ON person(email);
+    SELECT * FROM person;
+
+----->Drop index
+    DROP INDEX idx_ename ON emp1;
+    SELECT * FROM emp1;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
